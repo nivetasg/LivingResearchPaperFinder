@@ -1,0 +1,80 @@
+{
+  // Display name for this crew
+  "name": "living_research_crew",
+
+  // Agents to include — each must have a matching agents/<name>.jsonc file
+  "agents": ["screener", "synthesizer"],
+
+  // Task definitions — executed in order for sequential process
+  "tasks": [
+    {
+      // Task identifier
+      "name": "extract_task",
+
+      // What the task should accomplish
+      // Use {placeholder} inputs here; crewai run prompts for missing values
+      "description": "Review the raw data containing these academic papers: {raw_papers_json}. Extract the methodology, results, and core finding for each paper. Keep each paper's id next to its breakdown.",
+
+      // Clear definition of what the output should look like
+      "expected_output": "A summarized bulleted breakdown isolating the raw data of each paper.",
+
+      // Which agent handles this task
+      "agent": "screener"
+    },
+    {
+      "name": "synthesize_task",
+      "description": "Convert those bulleted breakdowns into a clean JSON array string. It MUST use the exact keys: ['id', 'title', 'year', 'citations', 'summary', 'contradictions', 'category']. Copy each id unchanged, as a bare number. Do not include markdown code block backticks.",
+      "expected_output": "A valid, raw JSON array of dictionaries.",
+      "agent": "synthesizer",
+      "context": ["extract_task"]
+    }
+  ],
+
+  // Execution process
+  // "sequential" — tasks run in order, each receiving prior task outputs
+  // "hierarchical" — a manager agent delegates tasks (requires manager_llm)
+  "process": "sequential",
+
+  // Enable verbose logging during execution
+  "verbose": true,
+
+  // Enable crew memory — persists context and learnings across tasks
+  // Disabled: requires an embedder (defaults to OpenAI, which needs OPENAI_API_KEY)
+  // and isn't needed for this deterministic two-task pipeline.
+  "memory": false,
+
+  // Automatically plan the execution strategy before running tasks
+  // "planning": false,
+
+  // LLM for the planning step (used when planning is true)
+  // "planning_llm": "openai/gpt-4o",
+
+  // LLM for the manager agent (required when process is "hierarchical")
+  // "manager_llm": "openai/gpt-4o",
+
+  // Crew-level LLM fields also accept object form for custom endpoints
+  // "chat_llm": {"model": "llama3", "provider": "ollama", "base_url": "http://localhost:11434"},
+
+  // Advanced crew options:
+  // Docs: https://docs.crewai.com/concepts/crews
+  // For hierarchical crews, manager_agent can reference an agents/<name>.jsonc file
+  // that is not included in the "agents" list.
+  // "manager_agent": "placeholder",
+  // "before_kickoff_callbacks": [{"python": "my_project.callbacks.before_kickoff"}],
+  // "after_kickoff_callbacks": [{"python": "my_project.callbacks.after_kickoff"}],
+  // "function_calling_llm": "openai/gpt-4o-mini",
+  // "max_rpm": null,
+  // "cache": true,
+  // "knowledge_sources": [],
+  // "embedder": {},
+  // "output_log_file": "crew.log",
+  // "stream": false,
+  // "tracing": false,
+  // "security_config": {},
+
+  // Optional runtime input defaults.
+  // Use {placeholder} in agent or task text, for example:
+  // "description": "Research {topic} and write a brief"
+  // `crewai run` prompts for any placeholders missing from this object.
+  "inputs": {}
+}
